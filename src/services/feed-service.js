@@ -405,6 +405,7 @@ export function createFeedService({ store, accountService, config, translator = 
       const result = await fetchFeed(fetchSettings?.feed_url || feed.url, {
         timeoutMs: config.crawlTimeoutMs,
         userAgent: config.userAgent,
+        linuxDoFeedProxyUrl: config.linuxDoFeedProxyUrl,
         etag: feed.etag || "",
         lastModified: feed.last_modified || "",
         ...buildRuntimeFeedFetchOptions(fetchSettings || {})
@@ -954,12 +955,13 @@ export function createFeedService({ store, accountService, config, translator = 
       };
     },
     async importFeeds(userId, input) {
-      const { normalizeImportUrl, parseImportPayload } = await loadFeedImportExportModule();
+      const { normalizeImportUrl, parseImportPayload, deduplicateFeeds } = await loadFeedImportExportModule();
       const candidates = parseImportPayload(input);
+      const cleanCandidates = deduplicateFeeds(candidates);
       const uniqueFeeds = [];
       const seen = new Set();
 
-      for (const entry of candidates) {
+      for (const entry of cleanCandidates) {
         const normalizedUrl = normalizeImportUrl(entry.url);
         if (!normalizedUrl) continue;
         if (seen.has(normalizedUrl)) continue;
@@ -1020,9 +1022,11 @@ export function createFeedService({ store, accountService, config, translator = 
     },
     async exportFeeds(userId, format = "opml") {
       const feeds = store.listUserFeeds(userId);
+      const { buildOpml, deduplicateFeeds } = await loadFeedImportExportModule();
+      const cleanFeeds = deduplicateFeeds(feeds);
       if (format === "json") {
         return JSON.stringify(
-          feeds.map((feed) => ({
+          cleanFeeds.map((feed) => ({
             title: feed.title,
             url: feed.url,
             site_url: feed.site_url,
@@ -1032,8 +1036,7 @@ export function createFeedService({ store, accountService, config, translator = 
           2
         );
       }
-      const { buildOpml } = await loadFeedImportExportModule();
-      return buildOpml(feeds, store.getUserById(userId)?.display_name || "Z7 RSS User");
+      return buildOpml(cleanFeeds, store.getUserById(userId)?.display_name || "Z7 RSS User");
     },
     async refreshFeedForUser(userId, feedId) {
       const userFeed = store.getUserFeed(userId, feedId);

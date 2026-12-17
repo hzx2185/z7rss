@@ -6,10 +6,12 @@ services:
       - "39118:80"
     environment:
       RSSHUB_BASE_URLS: ${RSSHUB_BASE_URLS:-http://rsshub:1200}
+      LINUXDO_FEED_PROXY_URL: ${LINUXDO_FEED_PROXY_URL:-http://linuxdo-feed-proxy:3000}
     volumes:
       - ./data:/app/data
     depends_on:
       - rsshub
+      - linuxdo-feed-proxy
     restart: unless-stopped
     init: true
     stop_grace_period: 90s
@@ -31,3 +33,22 @@ services:
     image: redis:alpine
     container_name: z7rss-rsshub-redis
     restart: unless-stopped
+
+  linuxdo-feed-proxy:
+    image: diygod/rsshub:chromium-bundled
+    container_name: z7rss-linuxdo-feed-proxy
+    command: ["node", "/app/linuxdo-feed-proxy.mjs"]
+    environment:
+      PORT: 3000
+    volumes:
+      - ./infra/linuxdo-feed-proxy.mjs:/app/linuxdo-feed-proxy.mjs:ro
+    expose:
+      - "3000"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/healthz').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+    restart: unless-stopped
+    init: true

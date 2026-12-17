@@ -49,6 +49,24 @@
         <div class="changelog-timeline">
           <article class="changelog-entry">
             <div class="changelog-meta">
+              <span class="changelog-date">2026-12-17</span>
+              <div class="changelog-tags">
+                <span class="changelog-tag changelog-tag-new">新增</span>
+                <span class="changelog-tag changelog-tag-improve">优化</span>
+              </div>
+            </div>
+            <h2 class="changelog-entry-title">linux.do 订阅代理、订阅源去重与添加体验优化</h2>
+            <p class="changelog-entry-body">新增 linux.do RSS 内部 Chromium 代理兜底服务，扩展常见站点原生 RSS 地址自动识别，导入导出 OPML/JSON 时自动去重，并为添加与导入订阅源增加提交状态反馈。</p>
+            <ul class="changelog-changes">
+              <li>新增 linux.do RSS 订阅内部 Chromium 代理（linuxdo-feed-proxy），直连受限时自动回退，且不向代理转发用户 Cookie、账号密码等凭据</li>
+              <li>网页自动发现新增 nodeseek、V2EX、linux.do、站长之家、IT之家、少数派、36氪、虎嗅、Solidot 等站点原生 RSS 地址</li>
+              <li>OPML / JSON 导入导出增加 URL 规范化与重复订阅源去重，自动清理站点首页等泛订阅地址</li>
+              <li>添加订阅源与导入订阅源时按钮显示提交中状态并禁用，避免重复提交</li>
+            </ul>
+          </article>
+
+          <article class="changelog-entry">
+            <div class="changelog-meta">
               <span class="changelog-date">2026-06-15</span>
               <div class="changelog-tags">
                 <span class="changelog-tag changelog-tag-new">新增</span>

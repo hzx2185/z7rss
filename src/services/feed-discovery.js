@@ -174,6 +174,51 @@ function buildKnownNativeCandidates(inputUrl) {
     candidates.push({ url: new URL("/feed", url.origin).toString(), source: "known_native", confidence: "high" });
   }
 
+  if (host === "nodeseek.com") {
+    candidates.push({ url: "https://www.nodeseek.com/rss.xml", source: "known_native", confidence: "high" });
+  }
+
+  if (host === "v2ex.com") {
+    if (!parts.length) {
+      candidates.push({ url: "https://www.v2ex.com/index.xml", source: "known_native", confidence: "high" });
+    } else if (parts[0] === "go" && parts[1]) {
+      candidates.push({ url: `https://www.v2ex.com/feed/go/${parts[1]}.xml`, source: "known_native", confidence: "high" });
+    }
+  }
+
+  if (host === "linux.do") {
+    if (!parts.length) {
+      candidates.push({ url: "https://linux.do/latest.rss", source: "known_native", confidence: "high" });
+    }
+  }
+
+  if (host === "chinaz.com") {
+    if (!parts.length) {
+      candidates.push({ url: "https://www.chinaz.com/rss.xml", source: "known_native", confidence: "high" });
+      candidates.push({ url: "https://www.chinaz.com/export/rss.xml", source: "known_native", confidence: "medium" });
+    }
+  }
+
+  if (host === "ithome.com" && !parts.length) {
+    candidates.push({ url: "https://www.ithome.com/rss/", source: "known_native", confidence: "high" });
+  }
+
+  if (host === "sspai.com" && !parts.length) {
+    candidates.push({ url: "https://sspai.com/feed", source: "known_native", confidence: "high" });
+  }
+
+  if (host === "36kr.com" && !parts.length) {
+    candidates.push({ url: "https://36kr.com/feed", source: "known_native", confidence: "high" });
+  }
+
+  if (host === "huxiu.com" && !parts.length) {
+    candidates.push({ url: "https://www.huxiu.com/rss/0.xml", source: "known_native", confidence: "high" });
+  }
+
+  if (host === "solidot.org" && !parts.length) {
+    candidates.push({ url: "https://www.solidot.org/index.rss", source: "known_native", confidence: "high" });
+  }
+
   return candidates;
 }
 

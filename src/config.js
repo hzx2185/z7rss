@@ -38,6 +38,19 @@ function parseUrlList(value) {
     .filter(Boolean);
 }
 
+function parseOptionalHttpUrl(value) {
+  const raw = String(value || "").trim();
+  if (!raw || ["0", "false", "no", "none", "off", "disabled"].includes(raw.toLowerCase())) {
+    return "";
+  }
+  try {
+    const url = new URL(raw);
+    return ["http:", "https:"].includes(url.protocol) ? url.toString().replace(/\/+$/, "") : "";
+  } catch (_error) {
+    return "";
+  }
+}
+
 function parseRssHubBaseUrls(value, defaultUrls = []) {
   const raw = String(value || "").trim();
   if (!raw) return [...defaultUrls];
@@ -143,6 +156,7 @@ export function createConfig(env) {
     crawlTimeoutMs: parseInteger(env.CRAWL_TIMEOUT_MS, 15000),
     userAgent: env.USER_AGENT || "Z7RSSBot/0.1",
     rssHubBaseUrls: parseRssHubBaseUrls(env.RSSHUB_BASE_URLS || env.RSSHUB_BASE_URL || "", DEFAULT_RSSHUB_BASE_URLS),
+    linuxDoFeedProxyUrl: parseOptionalHttpUrl(env.LINUXDO_FEED_PROXY_URL),
     sessionCookieName: env.SESSION_COOKIE_NAME || "z7rss_session",
     sessionTtlDays: parseInteger(env.SESSION_TTL_DAYS, 30),
     secureCookies,

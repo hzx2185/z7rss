@@ -765,6 +765,30 @@ function looksLikeAccessChallengeResponse(response, body = "", contentType = "")
   return looksLikeAccessChallenge(body, contentType);
 }
 
+function buildLinuxDoFeedProxyUrl(feedUrl, proxyBaseUrl = "") {
+  try {
+    const source = new URL(feedUrl);
+    const proxy = new URL(proxyBaseUrl);
+    if (
+      !["http:", "https:"].includes(source.protocol) ||
+      source.hostname.toLowerCase() !== "linux.do" ||
+      !source.pathname.toLowerCase().endsWith(".rss")
+    ) {
+      return "";
+    }
+    if (!["http:", "https:"].includes(proxy.protocol)) {
+      return "";
+    }
+    const basePath = proxy.pathname.replace(/\/+$/, "");
+    proxy.pathname = `${basePath}${source.pathname}`;
+    proxy.search = source.search;
+    proxy.hash = "";
+    return proxy.toString();
+  } catch (_error) {
+    return "";
+  }
+}
+
 async function requestWithBrowserFallback(resourceUrl, options = {}, handlers = {}) {
   const kind = options.kind === "article" ? "article" : "feed";
   const method = normalizeRequestMethod(options.requestMethod);
@@ -1365,10 +1389,7 @@ export async function fetchFeed(feedUrl, options = {}) {
     return fetchBuiltinFeed(feedUrl, options);
   }
 
-  return requestWithBrowserFallback(
-    feedUrl,
-    { ...options, kind: "feed" },
-    {
+  const handlers = {
       onBody({ body, contentType, profile }) {
         const forcedFormat = String(options.feedFormat || "").trim().toLowerCase() || "auto";
         if (forcedFormat === "html") {
@@ -1484,8 +1505,34 @@ export async function fetchFeed(feedUrl, options = {}) {
           error: badRequest("Unsupported feed format", { code: "unsupported_feed_format" })
         };
       }
+    };
+
+  const proxyUrl = buildLinuxDoFeedProxyUrl(feedUrl, options.linuxDoFeedProxyUrl);
+  if (proxyUrl) {
+    try {
+      return await requestWithBrowserFallback(
+        proxyUrl,
+        {
+          ...options,
+          kind: "feed",
+          requestProfile: "bot",
+          requestMethod: "GET",
+          requestBody: "",
+          cookie: "",
+          loginUrl: "",
+          username: "",
+          password: "",
+          etag: "",
+          lastModified: ""
+        },
+        handlers
+      );
+    } catch (_proxyError) {
+      // The original fetch remains available if the optional internal service is down.
     }
-  );
+  }
+
+  return requestWithBrowserFallback(feedUrl, { ...options, kind: "feed" }, handlers);
 }
 
 function classifyAlternateFeedType(type = "", href = "") {

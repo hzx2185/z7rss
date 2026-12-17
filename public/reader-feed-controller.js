@@ -232,29 +232,60 @@ export function createReaderFeedController(deps) {
       selectedRssHubBase && selectedRssHubBase !== "auto"
         ? selectedRssHubBase === "none" ? "" : selectedRssHubBase
         : undefined
-    const result = await readerApi.addFeed(els.feedUrl.value.trim(), {
-      isPublic,
-      rssHubBaseUrls
-    })
-    state.lastOperation = { type: "addFeed", result }
-    renderOperationSummary()
-    els.feedUrl.value = ""
-    state.composeOpen = false
-    renderComposeState()
-    if (result.feed?.feed_id) {
-      state.selectedFeedId = result.feed.feed_id
+
+    const submitBtn = els.feedForm?.querySelector('button[type="submit"]')
+    const originalBtnText = submitBtn ? submitBtn.textContent : "添加"
+    if (submitBtn) {
+      submitBtn.disabled = true
+      submitBtn.textContent = "添加中..."
     }
-    await loadFeeds({})
-    await loadItems(state.selectedFeedId)
+    setStatus("正在添加订阅源...")
+
+    try {
+      const result = await readerApi.addFeed(els.feedUrl.value.trim(), {
+        isPublic,
+        rssHubBaseUrls
+      })
+      state.lastOperation = { type: "addFeed", result }
+      renderOperationSummary()
+      els.feedUrl.value = ""
+      state.composeOpen = false
+      renderComposeState()
+      if (result.feed?.feed_id) {
+        state.selectedFeedId = result.feed.feed_id
+      }
+      await loadFeeds({})
+      await loadItems(state.selectedFeedId)
+    } finally {
+      if (submitBtn) {
+        submitBtn.disabled = false
+        submitBtn.textContent = originalBtnText
+      }
+    }
   }
 
   async function importFeeds() {
-    const result = await readerApi.importFeeds(els.importContent.value.trim())
-    state.lastOperation = { type: "import", result }
-    renderOperationSummary()
-    resetImportComposer()
-    await loadFeeds({})
-    await loadItems(state.selectedFeedId)
+    const submitBtn = els.importForm?.querySelector('button[type="submit"]')
+    const originalBtnText = submitBtn ? submitBtn.textContent : "开始导入"
+    if (submitBtn) {
+      submitBtn.disabled = true
+      submitBtn.textContent = "导入中..."
+    }
+    setStatus("正在导入订阅源...")
+
+    try {
+      const result = await readerApi.importFeeds(els.importContent.value.trim())
+      state.lastOperation = { type: "import", result }
+      renderOperationSummary()
+      resetImportComposer()
+      await loadFeeds({})
+      await loadItems(state.selectedFeedId)
+    } finally {
+      if (submitBtn) {
+        submitBtn.disabled = false
+        submitBtn.textContent = originalBtnText
+      }
+    }
   }
 
   function wait(ms) {
